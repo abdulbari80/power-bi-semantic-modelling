@@ -1,0 +1,67 @@
+table INVOICES
+	lineageTag: 4096cd4d-d6cb-49ac-9bc3-17df35e19813
+
+	column InvoiceID
+		dataType: string
+		lineageTag: c9aedf3c-41d8-421d-a7be-0b54c52c17e6
+		summarizeBy: none
+		sourceColumn: InvoiceID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderID
+		dataType: string
+		lineageTag: 96866469-4fdc-4a17-a587-975c3c492be0
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerName
+		dataType: string
+		lineageTag: ad39ede5-5da0-4c8e-ba03-857955d84483
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a1d091bf-e54f-4e1a-8dfe-98f28cbb3d34
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		variation Variation
+			isDefault
+			relationship: 31199703-4167-4ef7-9294-746f140afbfd
+			defaultHierarchy: LocalDateTable_f752fce9-b62b-4855-9b91-3115ec037af2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Amount
+		dataType: double
+		lineageTag: cf17b84e-a431-40e0-9892-931bdb7982c7
+		summarizeBy: sum
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition INVOICES = m
+		mode: import
+		queryGroup: 01_Stage
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+				    INVOICES_Sheet = Source{[Item="INVOICES",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(INVOICES_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"InvoiceID", type text}, {"OrderID", type text}, {"CustomerName", type text}, {"InvoiceDate", type date}, {"Amount", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

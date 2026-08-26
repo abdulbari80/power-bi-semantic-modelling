@@ -1,0 +1,45 @@
+table sales_targets
+	lineageTag: 1f5c8afa-8e87-4d9d-ab09-a84f03814e11
+
+	column period
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 427bb17c-a575-49ae-8943-e554bbc67977
+		summarizeBy: none
+		sourceColumn: period
+
+		variation Variation
+			isDefault
+			relationship: 4c9db505-05e6-45b4-b130-47e64deb4920
+			defaultHierarchy: LocalDateTable_0efc7d70-06fa-46c8-b756-666a6d6561ce.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column target_revenue
+		dataType: int64
+		formatString: 0
+		lineageTag: bf9851b5-1129-4c9c-bd89-96399c22bbe2
+		summarizeBy: sum
+		sourceColumn: target_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sales_targets = m
+		mode: import
+		queryGroup: 01_Stage
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+				    sales_targets_Sheet = Source{[Item="sales_targets",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(sales_targets_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Period", type date}, {"TargetRevenue", Int64.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Period", "period"}, {"TargetRevenue", "target_revenue"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

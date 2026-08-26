@@ -1,0 +1,76 @@
+table shipments
+	lineageTag: 5b2d3b74-3d50-490d-a2e6-b867fac15920
+
+	column shipment_id
+		dataType: string
+		lineageTag: 279c7d06-2599-47d6-af31-daa3cdd057bd
+		summarizeBy: none
+		sourceColumn: shipment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: 24340e4b-ccd1-4101-b93a-54b993a07d6f
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_mode
+		dataType: string
+		lineageTag: 754377cd-e30e-4035-a6d9-8deb868f08ae
+		summarizeBy: none
+		sourceColumn: ship_mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: bf132c58-0852-4fa3-a2d7-2ed6d736fa97
+		summarizeBy: none
+		sourceColumn: ship_date
+
+		variation Variation
+			isDefault
+			relationship: b92f6bec-d794-4524-9077-37253843051d
+			defaultHierarchy: LocalDateTable_0cbbcf8b-4c7b-432f-88d5-3064078e0a54.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column delivery_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7224edf0-573d-448b-abe0-2bbba21aa42f
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		variation Variation
+			isDefault
+			relationship: 96293719-ab3b-445f-b279-31522bbcd013
+			defaultHierarchy: LocalDateTable_0cbe60c4-f2c5-4983-bc1b-45f6d7f2d455.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition shipments = m
+		mode: import
+		queryGroup: 01_Stage
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+				    shipments_Sheet = Source{[Item="shipments",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(shipments_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ShipmentID", type text}, {"OrderID", type text}, {"ShipMode", type text}, {"ShipDate", type date}, {"DeliveryDate", type date}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"ShipmentID", "shipment_id"}, {"OrderID", "order_id"}, {"ShipMode", "ship_mode"}, {"ShipDate", "ship_date"}, {"DeliveryDate", "delivery_date"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

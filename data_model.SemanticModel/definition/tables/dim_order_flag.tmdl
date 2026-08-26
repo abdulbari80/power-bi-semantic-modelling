@@ -1,0 +1,66 @@
+table dim_order_flag
+	lineageTag: bd31e5ff-4e34-4a3f-a02e-393248455285
+
+	column flag_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 94c2d000-8810-4dfe-b2d6-5aa61a284890
+		summarizeBy: none
+		sourceColumn: flag_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: d8ca2532-8697-4555-93f5-a25843eb81bf
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: string
+		lineageTag: 64a3cd5c-7c50-4b0a-bacf-57352a1ac3fb
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_name
+		dataType: string
+		lineageTag: b2f0f612-9542-4ec2-bd3b-ea51ce69bb0f
+		summarizeBy: none
+		sourceColumn: channel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_channel
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ad887cd-51fc-41c8-87e1-1aed5a2a083f
+		summarizeBy: none
+		sourceColumn: order_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_order_flag = m
+		mode: import
+		queryGroup: 02_Dimensions
+		source =
+				let
+				    Source = orders,
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"order_id", "customer_name", "customer_city", "region_name", "ship_to_city", "bill_to_city", "order_date", "order_total"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Duplicates", {"order_channel"}, channels, {"channel_id"}, "channels", JoinKind.LeftOuter),
+				    #"Expanded channels" = Table.ExpandTableColumn(#"Merged Queries", "channels", {"channel_name"}, {"channels.channel_name"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Expanded channels", "Index", 1, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "flag_key"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"flag_key", "order_channel", "status", "priority", "channels.channel_name"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Reordered Columns",{{"channels.channel_name", "channel_name"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,166 @@
+table fact_sales
+	lineageTag: 0eafc994-ece2-4e48-9a31-5c8a87798202
+
+	column line_id
+		dataType: string
+		lineageTag: ce1b6197-158c-4dea-8959-715897c06a63
+		summarizeBy: none
+		sourceColumn: line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: bb1ac47d-0c49-4837-bfa3-dfb1909d6d1b
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 21fceec8-02fa-4dd8-93c9-806316fa8703
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: 12849251-b2e9-44c4-9ada-275bcaafad00
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unit_cost
+		dataType: double
+		lineageTag: 6a63b95a-8ec6-4468-961f-1e1fd4e36bd4
+		summarizeBy: sum
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_pct
+		dataType: double
+		lineageTag: 49356f42-c87c-4240-ad40-81059f2ec1c4
+		summarizeBy: sum
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column line_total
+		dataType: double
+		lineageTag: 6592ead7-169b-4cad-8732-ee263b4f651b
+		summarizeBy: sum
+		sourceColumn: line_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column order_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8d6a34c2-2740-4f6b-9ebb-2195801d27e7
+		summarizeBy: none
+		sourceColumn: order_date
+
+		variation Variation
+			isDefault
+			relationship: 6aca1219-61d3-4fbc-93cc-70a36112eb8a
+			defaultHierarchy: LocalDateTable_8fa6a20c-f24d-4807-8eed-12e9be116631.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 131eb01f-41d4-4511-9ceb-a73a65e79732
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: f6d86a39-c6b5-42c1-85b1-165e6f60269c
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column flag_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 89dbbacc-60fd-4c78-92c2-e34f7958deea
+		summarizeBy: none
+		sourceColumn: flag_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_to_city_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ddd9aec5-a900-4473-a00e-bdc0c6b26da1
+		summarizeBy: sum
+		sourceColumn: ship_to_city_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column bill_to_city_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 88acc924-ac49-49c7-956a-f195733785cd
+		summarizeBy: none
+		sourceColumn: bill_to_city_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sales = m
+		mode: import
+		queryGroup: 03_Facts
+		source =
+				let
+				    Source = order_line_items,
+				    #"Merged Queries" = Table.NestedJoin(Source, {"order_id"}, orders, {"order_id"}, "orders", JoinKind.LeftOuter),
+				    #"Expanded orders" = Table.ExpandTableColumn(#"Merged Queries", "orders", {"customer_name", "customer_city", "region_name", "ship_to_city", "bill_to_city", "order_date", "order_channel", "status", "priority", "order_total"}, {"orders.customer_name", "orders.customer_city", "orders.region_name", "orders.ship_to_city", "orders.bill_to_city", "orders.order_date", "orders.order_channel", "orders.status", "orders.priority", "orders.order_total"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Expanded orders", {"orders.customer_name"}, dim_customers, {"customer_name"}, "dim_customers", JoinKind.LeftOuter),
+				    #"Expanded dim_customers" = Table.ExpandTableColumn(#"Merged Queries1", "dim_customers", {"customer_id"}, {"dim_customers.customer_id"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Expanded dim_customers",{"line_id", "order_id", "product_name", "dim_customers.customer_id", "quantity", "unit_price", "unit_cost", "discount_pct", "line_total", "orders.customer_name", "orders.customer_city", "orders.region_name", "orders.ship_to_city", "orders.bill_to_city", "orders.order_date", "orders.order_channel", "orders.status", "orders.priority", "orders.order_total"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Reordered Columns", {"product_name"}, dim_products, {"product_name"}, "dim_products", JoinKind.LeftOuter),
+				    #"Expanded dim_products" = Table.ExpandTableColumn(#"Merged Queries2", "dim_products", {"product_key"}, {"dim_products.product_key"}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Expanded dim_products",{"line_id", "order_id", "product_name", "dim_products.product_key", "dim_customers.customer_id", "quantity", "unit_price", "unit_cost", "discount_pct", "line_total", "orders.customer_name", "orders.customer_city", "orders.region_name", "orders.ship_to_city", "orders.bill_to_city", "orders.order_date", "orders.order_channel", "orders.status", "orders.priority", "orders.order_total"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns1",{"orders.customer_city", "orders.region_name", "orders.customer_name"}),
+				    #"Merged Queries3" = Table.NestedJoin(#"Removed Columns", {"orders.order_channel", "orders.status", "orders.priority"}, dim_order_flag, {"order_channel", "status", "priority"}, "dim_order_flag", JoinKind.LeftOuter),
+				    #"Expanded dim_order_flag" = Table.ExpandTableColumn(#"Merged Queries3", "dim_order_flag", {"flag_key"}, {"dim_order_flag.flag_key"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Expanded dim_order_flag",{"orders.priority", "orders.order_channel", "orders.status", "product_name"}),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Removed Columns1",{"line_id", "order_id", "dim_customers.customer_id", "dim_products.product_key", "dim_order_flag.flag_key", "quantity", "unit_price", "unit_cost", "discount_pct", "line_total", "orders.ship_to_city", "orders.bill_to_city", "orders.order_date", "orders.order_total"}),
+				    #"Merged Queries4" = Table.NestedJoin(#"Reordered Columns2", {"orders.ship_to_city"}, dim_geo, {"city"}, "dim_geo", JoinKind.LeftOuter),
+				    #"Expanded dim_geo" = Table.ExpandTableColumn(#"Merged Queries4", "dim_geo", {"geo_key"}, {"dim_geo.geo_key"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded dim_geo",{{"dim_geo.geo_key", "ship_to_city_key"}}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Renamed Columns",{"orders.ship_to_city"}),
+				    #"Merged Queries5" = Table.NestedJoin(#"Removed Columns2", {"orders.bill_to_city"}, dim_geo, {"city"}, "dim_geo", JoinKind.LeftOuter),
+				    #"Expanded dim_geo1" = Table.ExpandTableColumn(#"Merged Queries5", "dim_geo", {"geo_key"}, {"dim_geo.geo_key"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded dim_geo1",{{"dim_geo.geo_key", "bill_to_city_key"}}),
+				    #"Reordered Columns3" = Table.ReorderColumns(#"Renamed Columns1",{"line_id", "order_id", "dim_customers.customer_id", "dim_products.product_key", "dim_order_flag.flag_key", "ship_to_city_key", "quantity", "unit_price", "unit_cost", "discount_pct", "line_total", "orders.bill_to_city", "orders.order_date", "orders.order_total", "bill_to_city_key"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Reordered Columns3",{{"dim_order_flag.flag_key", "flag_key"}}),
+				    #"Reordered Columns4" = Table.ReorderColumns(#"Renamed Columns2",{"line_id", "order_id", "dim_customers.customer_id", "dim_products.product_key", "ship_to_city_key", "bill_to_city_key", "flag_key", "quantity", "unit_price", "unit_cost", "discount_pct", "line_total", "orders.bill_to_city", "orders.order_date", "orders.order_total"}),
+				    #"Removed Columns3" = Table.RemoveColumns(#"Reordered Columns4",{"orders.order_total", "orders.bill_to_city"}),
+				    #"Reordered Columns5" = Table.ReorderColumns(#"Removed Columns3",{"line_id", "order_id", "dim_customers.customer_id", "dim_products.product_key", "ship_to_city_key", "bill_to_city_key", "flag_key", "orders.order_date", "quantity", "unit_price", "unit_cost", "discount_pct", "line_total"}),
+				    #"Renamed Columns3" = Table.RenameColumns(#"Reordered Columns5",{{"orders.order_date", "order_date"}, {"dim_products.product_key", "product_key"}, {"dim_customers.customer_id", "customer_id"}})
+				in
+				    #"Renamed Columns3"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

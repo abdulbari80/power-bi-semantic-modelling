@@ -1,0 +1,24 @@
+table dim_order
+	lineageTag: f98f38e1-f0ee-4d5f-a248-3924d969b96a
+
+	column Column1
+		dataType: string
+		lineageTag: da88c8d2-ced2-4530-9a87-ccd9bf8e3560
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_order = m
+		mode: import
+		queryGroup: 01_Stage
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+				    dim_order_Sheet = Source{[Item="dim_order",Kind="Sheet"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(dim_order_Sheet,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
