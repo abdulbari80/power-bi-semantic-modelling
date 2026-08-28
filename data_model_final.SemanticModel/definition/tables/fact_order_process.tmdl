@@ -1,0 +1,110 @@
+table fact_order_process
+	lineageTag: 2350ef92-86f5-4207-bfbf-33435916eb51
+
+	column order_id
+		dataType: string
+		lineageTag: ba20996c-0b65-4837-8e4b-57f3c6f46d76
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b502f8f8-f34a-40e5-a718-3c67b837397a
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: dbf485b4-a2f1-46e2-86ec-5f72f18d7827
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column ship_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: f6316fe0-63ec-4270-9e15-c87da2969e6b
+		summarizeBy: none
+		sourceColumn: ship_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column invoice_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3d627ec7-eb19-42c9-86b8-3e25f9a5c554
+		summarizeBy: none
+		sourceColumn: invoice_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column pay_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1965aeaf-eb56-496d-8849-d073e08ded27
+		summarizeBy: none
+		sourceColumn: pay_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column order_to_pay = ```
+			DATEDIFF(fact_order_process[order_date], fact_order_process[pay_date], DAY) 
+			```
+		formatString: 0
+		lineageTag: 454a4595-e12e-479f-ac55-778d6d82c69e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_order_process = m
+		mode: import
+		queryGroup: 03_Facts
+		source =
+				let
+				    Source = INVOICES,
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"Amount"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"OrderID"}, fact_sales, {"order_id"}, "fact_sales", JoinKind.LeftOuter),
+				    #"Expanded fact_sales" = Table.ExpandTableColumn(#"Merged Queries", "fact_sales", {"order_date"}, {"fact_sales.order_date"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded fact_sales",{{"fact_sales.order_date", "order_date"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"InvoiceID", "OrderID", "CustomerName", "order_date", "InvoiceDate"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Reordered Columns", {"OrderID"}, shipments, {"order_id"}, "shipments", JoinKind.LeftOuter),
+				    #"Expanded shipments" = Table.ExpandTableColumn(#"Merged Queries1", "shipments", {"ship_date"}, {"shipments.ship_date"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Expanded shipments", {"InvoiceID"}, payments, {"invoice_id"}, "payments", JoinKind.LeftOuter),
+				    #"Expanded payments" = Table.ExpandTableColumn(#"Merged Queries2", "payments", {"pay_date"}, {"payments.pay_date"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded payments",{{"payments.pay_date", "pay_date"}, {"InvoiceDate", "invoice_date"}, {"shipments.ship_date", "ship_date"}}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Renamed Columns1",{"InvoiceID", "OrderID", "CustomerName", "order_date", "ship_date", "invoice_date", "pay_date"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns1",{"InvoiceID"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Columns1",{{"OrderID", "order_id"}, {"CustomerName", "customer_name"}}),
+				    #"Merged Queries3" = Table.NestedJoin(#"Renamed Columns2", {"customer_name"}, dim_customers, {"customer_name"}, "dim_customers", JoinKind.LeftOuter),
+				    #"Expanded dim_customers" = Table.ExpandTableColumn(#"Merged Queries3", "dim_customers", {"customer_id"}, {"dim_customers.customer_id"}),
+				    #"Renamed Columns3" = Table.RenameColumns(#"Expanded dim_customers",{{"dim_customers.customer_id", "customer_id"}}),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Renamed Columns3",{"order_id", "customer_name", "customer_id", "order_date", "ship_date", "invoice_date", "pay_date"}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Reordered Columns2",{"customer_name"})
+				in
+				    #"Removed Columns2"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

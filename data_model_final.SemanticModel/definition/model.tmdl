@@ -1,0 +1,54 @@
+model Model
+	culture: en-AU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-AU
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 01_Stage
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 02_Dimensions
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 03_Facts
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 04_Support
+
+	annotation PBI_QueryGroupOrder = 3
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["user_details","subcategories","shipments","security","sales_targets","products","regions","payments","ORDERS_2026","ORDERS_2025","order_line_items","INVOICES","invoice_lines","inventory","exchange_rates","dim_order","customer_contacts","CUST_MASTER","cities","campaign_skus","CAMPAIGN_LOG","Address","channels","dim_geo","dim_campaign","dim_order_flag","dim_products","dim_customers","orders","fact_inventory","fact_order_process","fact_campaign_spend","fact_sales_targets","fact_product_campaign","fact_sales","supp_security"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DateTableTemplate_3788b7fe-a853-4f2a-9829-c9a7b894c9aa
+ref table dim_customers
+ref table dim_products
+ref table dim_order_flag
+ref table fact_sales
+ref table dim_geo
+ref table fact_inventory
+ref table dim_campaign
+ref table LocalDateTable_bc3addb6-32e5-4fda-b844-752961ecfc32
+ref table LocalDateTable_2478c03b-17eb-4bde-864f-e7f16ad5b59b
+ref table fact_campaign_spend
+ref table fact_product_campaign
+ref table fact_order_process
+ref table fact_sales_targets
+ref table dim_date
+ref table LocalDateTable_c5de433c-7e99-4be9-aecb-cdfaec25bc65
+ref table _measures
+ref table supp_security
+
+ref role 'Regional Access'
+
+ref cultureInfo en-AU
+

@@ -1,0 +1,39 @@
+table _measures
+	lineageTag: 707bd13a-a560-46bb-aea6-baa0b1a76020
+
+	measure total_sales = ```
+			SUM(fact_sales[line_total]) 
+			```
+		formatString: #,0
+		lineageTag: 45d79be0-26a0-4f31-9525-2a2ae53432e2
+
+	measure total_order = ```
+			DISTINCTCOUNT(fact_sales[order_id]) 
+			```
+		formatString: 0
+		lineageTag: 123e2580-9cac-4d83-bf58-dc890575ee3a
+
+	measure avg_order_to_process = ```
+			AVERAGE(fact_order_process[order_to_pay]) 
+			```
+		lineageTag: 2c7f734e-b19e-4df1-ba85-2c4cdc279aba
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column
+		formatString: 0
+		lineageTag: 620e78c4-1989-484f-a4da-f12ce4534eff
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 8de9dc01c3e346f79b2e5cf41d58286d
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

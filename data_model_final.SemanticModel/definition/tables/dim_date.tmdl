@@ -1,0 +1,47 @@
+table dim_date
+	lineageTag: d6af35fd-14e3-4b07-9426-b191e84f5e15
+
+	column date
+		formatString: yyyy-mm-dd
+		lineageTag: 72d8d3ba-4a36-4ff5-b08b-1792e53d04eb
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 3b0e18b8-8f24-43fe-bad6-5849326ee48c
+			defaultHierarchy: LocalDateTable_c5de433c-7e99-4be9-aecb-cdfaec25bc65.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column year = YEAR(dim_date[date])
+		formatString: 0
+		lineageTag: 238267ff-4633-490b-9bb0-47f922e27bc3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column qtr = QUARTER(dim_date[date])
+		formatString: 0
+		lineageTag: 8d9b20a6-3150-4561-bcd1-a4b757e67a09
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column month = FORMAT(dim_date[date], "MMM")
+		dataType: string
+		lineageTag: 559ec151-df9b-4b23-b777-5e7f1357905d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = calculated
+		mode: import
+		source = ```
+				CALENDARAUTO() 
+				```
+
+	annotation PBI_Id = 62b97168dc8e4e2eb866d901aaa044c1
+

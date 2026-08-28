@@ -1,0 +1,367 @@
+expression user_details =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    user_details_Sheet = Source{[Item="user_details",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(user_details_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"UserID", Int64.Type}, {"CreditLimit", Int64.Type}, {"Phone", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 1d514e87-8772-4cfe-8ecf-2f2693c2aeec
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression customer_contacts =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    customer_contacts_Sheet = Source{[Item="customer_contacts",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(customer_contacts_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"CustomerID", Int64.Type}, {"ContactName", type text}, {"Email", type text}, {"IsPrimary", type logical}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([IsPrimary] = true))
+		in
+		    #"Filtered Rows"
+	lineageTag: c203efc9-9eaa-43e1-b8e4-a6b44a9ca481
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Address =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    Address_Sheet = Source{[Item="Address",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Address_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"AddressID", Int64.Type}, {"Street", type text}, {"CityName", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"AddressID", "address_id"}, {"Street", "street"}, {"CityName", "city_name"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 95139f45-8327-4d68-ab84-a29c11537ce7
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression regions =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    regions_Sheet = Source{[Item="regions",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(regions_Sheet,{{"Column1", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"RegionName", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"RegionName", "region_name"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 3ff2a9d4-8bd4-47ab-805e-9bb211bfaa35
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression cities =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    cities_Sheet = Source{[Item="cities",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(cities_Sheet,{{"Column1", type text}, {"Column2", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"CityName", type text}, {"RegionName", type text}})
+		in
+		    #"Changed Type1"
+	lineageTag: 8682f298-5b8d-480d-9283-9fdea18c6e81
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression CUST_MASTER =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    CUST_MASTER_Sheet = Source{[Item="CUST_MASTER",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(CUST_MASTER_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"CustomerID", Int64.Type}, {"CustomerName", type text}, {"Segment", type text}, {"AddressID", Int64.Type}, {"AccountManager", type text}, {"PaymentTerms", type text}, {"hash_key", type text}, {"source_id", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: a7af6dd6-b869-4a33-ac1e-52a8dbefb909
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression subcategories =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    subcategories_Sheet = Source{[Item="subcategories",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(subcategories_Sheet,{{"Column1", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"CategorySubcategory", type text}}),
+		    #"Split Column by Delimiter" = Table.SplitColumn(#"Changed Type1", "CategorySubcategory", Splitter.SplitTextByDelimiter("|", QuoteStyle.Csv), {"CategorySubcategory.1", "CategorySubcategory.2"}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"CategorySubcategory.1", type text}, {"CategorySubcategory.2", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type2",{{"CategorySubcategory.1", "category"}, {"CategorySubcategory.2", "subcategory"}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"subcategory", Text.Trim, type text}}),
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Trimmed Text",{{"subcategory", Text.Proper, type text}})
+		in
+		    #"Capitalized Each Word"
+	lineageTag: 525026f0-7115-4fd5-8bf6-17b6b7c0da45
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression products =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    products_Sheet = Source{[Item="products",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(products_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ProductCode", type text}, {"ProductName", type text}, {"Brand", type text}, {"SubcategoryName", type text}, {"UnitPrice", type number}, {"PrimarySupplier", type text}, {"ProductDescription", type text}, {"hash_key", type text}, {"source_id", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"ProductCode", "product_code"}, {"ProductName", "product_name"}, {"Brand", "brand"}, {"SubcategoryName", "subcategory_name"}, {"UnitPrice", "unit_price"}, {"PrimarySupplier", "primary_supplier"}, {"ProductDescription", "product_description"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: ab96bd28-2040-4e23-be00-bc9cc0c2fd2b
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ORDERS_2026 =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    ORDERS_2026_Sheet = Source{[Item="ORDERS_2026",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(ORDERS_2026_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"OrderID", type text}, {"CustomerName", type text}, {"CustomerCity", type text}, {"RegionName", type text}, {"ShipToCity", type text}, {"BillToCity", type text}, {"OrderDate", type datetime}, {"OrderChannel", Int64.Type}, {"Status", type text}, {"Priority", type text}, {"OrderTotal", type number}, {"OrderNotes", type text}, {"GiftMessage", type any}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"OrderID", "order_id"}, {"CustomerName", "customer_name"}, {"CustomerCity", "customer_city"}, {"RegionName", "region_name"}, {"ShipToCity", "ship_to_city"}, {"BillToCity", "bill_to_city"}, {"OrderDate", "order_date"}, {"OrderChannel", "order_channel"}, {"Status", "status"}, {"Priority", "priority"}, {"OrderTotal", "order_total"}, {"OrderNotes", "order_notes"}, {"GiftMessage", "gift_message"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: ae08bab4-a2e3-44ca-9e26-228e955cea68
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ORDERS_2025 =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    ORDERS_2025_Sheet = Source{[Item="ORDERS_2025",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(ORDERS_2025_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"OrderID", type text}, {"LegacyRef", type text}, {"CustomerName", type text}, {"CustomerCity", type text}, {"RegionName", type text}, {"ShipToCity", type text}, {"BillToCity", type text}, {"OrderDate", type datetime}, {"OrderChannel", Int64.Type}, {"Status", type text}, {"Priority", type text}, {"OrderTotal", type number}, {"OrderNotes", type text}, {"GiftMessage", type any}, {"SourceFile", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"OrderID", "order_id"}, {"LegacyRef", "legacy_ref"}, {"CustomerName", "customer_name"}, {"CustomerCity", "customer_city"}, {"RegionName", "region_name"}, {"ShipToCity", "ship_to_city"}, {"BillToCity", "bill_to_city"}, {"OrderDate", "order_date"}, {"OrderChannel", "order_channel"}, {"Status", "status"}, {"Priority", "priority"}, {"OrderTotal", "order_total"}, {"OrderNotes", "order_notes"}, {"GiftMessage", "gift_message"}, {"SourceFile", "source_file"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 39142d35-c75b-4cb1-95f0-041cee4842cb
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression orders =
+		let
+		    Source = Table.Combine({ORDERS_2025, ORDERS_2026}),
+		    #"Removed Columns" = Table.RemoveColumns(Source,{"legacy_ref", "gift_message", "source_file", "order_notes"})
+		in
+		    #"Removed Columns"
+	lineageTag: bb2f94a3-8a92-4c29-b1c4-2b9b8e8dfd7e
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression inventory =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    inventory_Sheet = Source{[Item="inventory",Kind="Sheet"]}[Data]
+		in
+		    inventory_Sheet
+	lineageTag: bf89c573-fd3b-4391-a4cc-493feeaad88c
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression channels =
+		let
+		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMjRQ0lHyz8vJzEtVCC7JL0pVitWJVjICiQalliRm5igEJBaV5KUWgcWNQeLhGfk5qcWJORClJiAht8zUnBSFYLBYLAA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [channel_id = _t, channel_name = _t]),
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"channel_id", Int64.Type}, {"channel_name", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 2545cbf8-42b7-491b-9f22-477d453c2193
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression campaign_skus =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    campaign_skus_Sheet = Source{[Item="campaign_skus",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(campaign_skus_Sheet,{{"Column1", type text}, {"Column2", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 75426076-1cdf-4f9d-a0a0-a39948e90544
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression CAMPAIGN_LOG =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    CAMPAIGN_LOG_Sheet = Source{[Item="CAMPAIGN_LOG",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(CAMPAIGN_LOG_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"CampaignName", type text}, {"Channel", type text}, {"StartDate", type date}, {"EndDate", type date}, {"Budget", Int64.Type}, {"Date", type date}, {"Impressions", Int64.Type}, {"Clicks", Int64.Type}, {"Spend", type number}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each true)
+		in
+		    #"Filtered Rows"
+	lineageTag: bdf2dc03-2a85-4072-a927-67ce8ba056a4
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression shipments =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    shipments_Sheet = Source{[Item="shipments",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(shipments_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ShipmentID", type text}, {"OrderID", type text}, {"ShipMode", type text}, {"ShipDate", type date}, {"DeliveryDate", type date}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"ShipmentID", "shipment_id"}, {"OrderID", "order_id"}, {"ShipMode", "ship_mode"}, {"ShipDate", "ship_date"}, {"DeliveryDate", "delivery_date"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 6dc5a116-aaeb-4813-8008-1835106b5f4c
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression payments =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    payments_Sheet = Source{[Item="payments",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(payments_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PaymentID", type text}, {"InvoiceID", type text}, {"CustomerName", type text}, {"PayDate", type date}, {"Amount", type number}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"PaymentID", "payment_id"}, {"InvoiceID", "invoice_id"}, {"CustomerName", "customer_name"}, {"PayDate", "pay_date"}, {"Amount", "amount"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 28cf8cb6-0c5c-476c-92f4-bb1142e237e1
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression order_line_items =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    order_line_items_Sheet = Source{[Item="order_line_items",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(order_line_items_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"LineID", type text}, {"OrderID", type text}, {"ProductName", type text}, {"Quantity", Int64.Type}, {"UnitPrice", type number}, {"UnitCost", type number}, {"DiscountPct", type number}, {"LineTotal", type number}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"LineID", "line_id"}, {"OrderID", "order_id"}, {"ProductName", "product_name"}, {"Quantity", "quantity"}, {"UnitPrice", "unit_price"}, {"UnitCost", "unit_cost"}, {"DiscountPct", "discount_pct"}, {"LineTotal", "line_total"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: fb666a29-841f-464a-a0a1-5ac73af6bab0
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression INVOICES =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    INVOICES_Sheet = Source{[Item="INVOICES",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(INVOICES_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"InvoiceID", type text}, {"OrderID", type text}, {"CustomerName", type text}, {"InvoiceDate", type date}, {"Amount", type number}})
+		in
+		    #"Changed Type"
+	lineageTag: 9bbf6325-50b5-44d5-a4f5-6d5be09c360b
+	queryGroup: 01_Stage
+
+	annotation PBI_ResultType = Table
+
+expression invoice_lines =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    invoice_lines_Sheet = Source{[Item="invoice_lines",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(invoice_lines_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"InvoiceLineID", type text}, {"InvoiceID", type text}, {"ProductName", type text}, {"Amount", type number}})
+		in
+		    #"Changed Type"
+	lineageTag: 2a537105-413f-449a-b0fe-b797b29595a0
+	queryGroup: 01_Stage
+
+	annotation PBI_ResultType = Table
+
+expression dim_order =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    dim_order_Sheet = Source{[Item="dim_order",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(dim_order_Sheet,{{"Column1", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 43a9010d-3013-456e-986d-1929f76f970a
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression exchange_rates =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    exchange_rates_Sheet = Source{[Item="exchange_rates",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(exchange_rates_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Currency", type text}, {"Rate", type number}, {"Date", type date}})
+		in
+		    #"Changed Type"
+	lineageTag: 00291466-6e97-48ca-b3d8-5d22be9aa56e
+	queryGroup: 01_Stage
+
+	annotation PBI_ResultType = Table
+
+expression security =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    security_Sheet = Source{[Item="security",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(security_Sheet,{{"Column1", type text}, {"Column2", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"UserEmail", type text}, {"Region", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Region", "region"}, {"UserEmail", "user_email"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: a9a95a5c-8cdc-454a-83d4-0ff706ebfa35
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression sales_targets =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\portfolio_projects\PBI\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+		    sales_targets_Sheet = Source{[Item="sales_targets",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(sales_targets_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Period", type date}, {"TargetRevenue", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Period", "period"}, {"TargetRevenue", "target_revenue"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: f8226f06-37ff-4767-8f16-15a8984e9110
+	queryGroup: 01_Stage
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

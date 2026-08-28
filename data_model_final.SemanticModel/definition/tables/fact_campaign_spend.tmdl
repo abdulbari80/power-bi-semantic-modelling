@@ -1,0 +1,70 @@
+table fact_campaign_spend
+	lineageTag: 595f47d4-45c4-4c50-9651-ac9986cddff8
+
+	column campaign_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2225566a-def4-4410-9c48-9cb2292a2c35
+		summarizeBy: none
+		sourceColumn: campaign_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 64620d22-6731-43f3-a44c-443c25392dcd
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column impressions
+		dataType: int64
+		formatString: 0
+		lineageTag: 545c394f-435c-4cad-b4a7-8b3bc54ee9bf
+		summarizeBy: sum
+		sourceColumn: impressions
+
+		annotation SummarizationSetBy = Automatic
+
+	column clicks
+		dataType: int64
+		formatString: 0
+		lineageTag: b3d75c39-4c24-4cec-810d-3205fa349d17
+		summarizeBy: sum
+		sourceColumn: clicks
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend
+		dataType: double
+		lineageTag: c13afa26-a8ad-47bf-9d4d-9132c3f73825
+		summarizeBy: sum
+		sourceColumn: spend
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_campaign_spend = m
+		mode: import
+		queryGroup: 03_Facts
+		source =
+				let
+				    Source = CAMPAIGN_LOG,
+				    #"Merged Queries" = Table.NestedJoin(Source, {"CampaignName"}, dim_campaign, {"campaign_name"}, "dim_campaign", JoinKind.LeftOuter),
+				    #"Expanded dim_campaign" = Table.ExpandTableColumn(#"Merged Queries", "dim_campaign", {"campaign_key"}, {"dim_campaign.campaign_key"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded dim_campaign",{"StartDate", "EndDate", "Budget", "CampaignName", "Channel"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"dim_campaign.campaign_key", "campaign_key"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"campaign_key", "Date", "Impressions", "Clicks", "Spend"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Reordered Columns",{{"Clicks", "clicks"}, {"Date", "date"}, {"Spend", "spend"}, {"Impressions", "impressions"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
