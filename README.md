@@ -76,9 +76,17 @@ The final model follows a **galaxy (fact-constellation) schema**, chosen because
 
 ## 🖼️ Data Model Diagram
 
-![Data Model](image/data_model.png)
+![Data Model](images/data_model.png)
 
 *Galaxy schema showing Sales, Campaign, and Inventory fact tables connected exclusively through shared dimensions (Product, Customer, Location, Date), with the security table enabling row-level access control.*
+
+---
+
+## 🖼️ Sample Sales Report
+
+![Sales Report](images/sales_report1.png)
+
+*Sales analysis demonstrating monthly sales against target, product category and brand wise sales volume and sales KPI monitor*
 
 ---
 
