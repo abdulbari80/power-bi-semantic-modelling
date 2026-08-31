@@ -12,7 +12,7 @@ table fact_inventory
 
 	column month
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm-dd
 		lineageTag: 17283384-e19e-411a-bb02-c5fb8fabfdad
 		summarizeBy: none
 		sourceColumn: month
@@ -20,6 +20,8 @@ table fact_inventory
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
 	column unit
 		dataType: int64

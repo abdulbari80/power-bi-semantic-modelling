@@ -29,12 +29,19 @@ table fact_order_process
 
 		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column ship_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
 		lineageTag: f6316fe0-63ec-4270-9e15-c87da2969e6b
 		summarizeBy: none
 		sourceColumn: ship_date
+
+		variation Variation
+			isDefault
+			relationship: 539c5494-e634-450d-b65c-5322796df47d
+			defaultHierarchy: LocalDateTable_6321c7c4-aa8c-476d-8eda-8358684ea235.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -49,6 +56,11 @@ table fact_order_process
 		summarizeBy: none
 		sourceColumn: invoice_date
 
+		variation Variation
+			isDefault
+			relationship: f462ec25-ed06-4f72-804d-7bf273091a9b
+			defaultHierarchy: LocalDateTable_d41c4895-afd8-4fac-bf2a-7e2d6e72e508.'Date Hierarchy'
+
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -61,6 +73,11 @@ table fact_order_process
 		lineageTag: 1965aeaf-eb56-496d-8849-d073e08ded27
 		summarizeBy: none
 		sourceColumn: pay_date
+
+		variation Variation
+			isDefault
+			relationship: 1ccff411-0972-4d80-88e3-819c9a8166f2
+			defaultHierarchy: LocalDateTable_c060d8fe-4a29-4e20-9fbb-499b7adf8bc0.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -100,9 +117,10 @@ table fact_order_process
 				    #"Expanded dim_customers" = Table.ExpandTableColumn(#"Merged Queries3", "dim_customers", {"customer_id"}, {"dim_customers.customer_id"}),
 				    #"Renamed Columns3" = Table.RenameColumns(#"Expanded dim_customers",{{"dim_customers.customer_id", "customer_id"}}),
 				    #"Reordered Columns2" = Table.ReorderColumns(#"Renamed Columns3",{"order_id", "customer_name", "customer_id", "order_date", "ship_date", "invoice_date", "pay_date"}),
-				    #"Removed Columns2" = Table.RemoveColumns(#"Reordered Columns2",{"customer_name"})
+				    #"Removed Columns2" = Table.RemoveColumns(#"Reordered Columns2",{"customer_name"}),
+				    #"Extracted Date" = Table.TransformColumns(#"Removed Columns2",{{"order_date", DateTime.Date, type date}})
 				in
-				    #"Removed Columns2"
+				    #"Extracted Date"
 
 	annotation PBI_NavigationStepName = Navigation
 

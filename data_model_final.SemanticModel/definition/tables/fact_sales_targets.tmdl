@@ -8,6 +8,11 @@ table fact_sales_targets
 		summarizeBy: none
 		sourceColumn: period
 
+		variation Variation
+			isDefault
+			relationship: ac470335-cb5f-45b1-8cd3-408b93922321
+			defaultHierarchy: LocalDateTable_5dec1fa8-9987-40a3-82e9-d9f2e12da12c.'Date Hierarchy'
+
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -16,7 +21,7 @@ table fact_sales_targets
 
 	column target_revenue
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: e68ed275-f4fb-43f1-8e43-cf42e8612f16
 		summarizeBy: sum
 		sourceColumn: target_revenue

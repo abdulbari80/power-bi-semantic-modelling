@@ -58,13 +58,12 @@ table fact_sales
 
 	column line_total
 		dataType: double
+		formatString: #,0
 		lineageTag: 6592ead7-169b-4cad-8732-ee263b4f651b
 		summarizeBy: sum
 		sourceColumn: line_total
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column order_date
 		dataType: dateTime
@@ -76,6 +75,8 @@ table fact_sales
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column customer_id
 		dataType: int64
@@ -153,9 +154,10 @@ table fact_sales
 				    #"Reordered Columns4" = Table.ReorderColumns(#"Renamed Columns2",{"line_id", "order_id", "dim_customers.customer_id", "dim_products.product_key", "ship_to_city_key", "bill_to_city_key", "flag_key", "quantity", "unit_price", "unit_cost", "discount_pct", "line_total", "orders.bill_to_city", "orders.order_date", "orders.order_total"}),
 				    #"Removed Columns3" = Table.RemoveColumns(#"Reordered Columns4",{"orders.order_total", "orders.bill_to_city"}),
 				    #"Reordered Columns5" = Table.ReorderColumns(#"Removed Columns3",{"line_id", "order_id", "dim_customers.customer_id", "dim_products.product_key", "ship_to_city_key", "bill_to_city_key", "flag_key", "orders.order_date", "quantity", "unit_price", "unit_cost", "discount_pct", "line_total"}),
-				    #"Renamed Columns3" = Table.RenameColumns(#"Reordered Columns5",{{"orders.order_date", "order_date"}, {"dim_products.product_key", "product_key"}, {"dim_customers.customer_id", "customer_id"}})
+				    #"Renamed Columns3" = Table.RenameColumns(#"Reordered Columns5",{{"orders.order_date", "order_date"}, {"dim_products.product_key", "product_key"}, {"dim_customers.customer_id", "customer_id"}}),
+				    #"Extracted Date" = Table.TransformColumns(#"Renamed Columns3",{{"order_date", DateTime.Date, type date}})
 				in
-				    #"Renamed Columns3"
+				    #"Extracted Date"
 
 	annotation PBI_NavigationStepName = Navigation
 

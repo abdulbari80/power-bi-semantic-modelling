@@ -43,10 +43,13 @@ ref table fact_campaign_spend
 ref table fact_product_campaign
 ref table fact_order_process
 ref table fact_sales_targets
-ref table dim_date
-ref table LocalDateTable_c5de433c-7e99-4be9-aecb-cdfaec25bc65
-ref table _measures
 ref table supp_security
+ref table LocalDateTable_d41c4895-afd8-4fac-bf2a-7e2d6e72e508
+ref table LocalDateTable_6321c7c4-aa8c-476d-8eda-8358684ea235
+ref table LocalDateTable_c060d8fe-4a29-4e20-9fbb-499b7adf8bc0
+ref table LocalDateTable_5dec1fa8-9987-40a3-82e9-d9f2e12da12c
+ref table dim_date
+ref table _measures
 
 ref role 'Regional Access'
 

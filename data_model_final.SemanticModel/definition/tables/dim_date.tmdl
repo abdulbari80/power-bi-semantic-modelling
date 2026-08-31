@@ -1,41 +1,63 @@
 table dim_date
-	lineageTag: d6af35fd-14e3-4b07-9426-b191e84f5e15
+	lineageTag: e2a923a1-27a0-4b3f-9cc3-36f850766683
 
-	column date
+	column Date
 		formatString: yyyy-mm-dd
-		lineageTag: 72d8d3ba-4a36-4ff5-b08b-1792e53d04eb
+		lineageTag: 4a820b43-823e-44c1-bb8a-eaf6174d01af
 		summarizeBy: none
 		sourceColumn: [Date]
-
-		variation Variation
-			isDefault
-			relationship: 3b0e18b8-8f24-43fe-bad6-5849326ee48c
-			defaultHierarchy: LocalDateTable_c5de433c-7e99-4be9-aecb-cdfaec25bc65.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
-	column year = YEAR(dim_date[date])
+	column Year = YEAR(dim_date[Date])
 		formatString: 0
-		lineageTag: 238267ff-4633-490b-9bb0-47f922e27bc3
+		lineageTag: 10e2a1f3-b1f0-407f-8a99-be5247339465
 		summarizeBy: none
 
 		annotation SummarizationSetBy = User
 
-	column qtr = QUARTER(dim_date[date])
-		formatString: 0
-		lineageTag: 8d9b20a6-3150-4561-bcd1-a4b757e67a09
-		summarizeBy: none
-
-		annotation SummarizationSetBy = User
-
-	column month = FORMAT(dim_date[date], "MMM")
-		dataType: string
-		lineageTag: 559ec151-df9b-4b23-b777-5e7f1357905d
+	column Qtr = ```
+			"Qtr " & QUARTER(dim_date[Date]) 
+			```
+		lineageTag: 0e86e077-dc10-4147-81cb-b7dea7cad953
 		summarizeBy: none
 
 		annotation SummarizationSetBy = Automatic
+
+	column Month = FORMAT(dim_date[Date], "MMM")
+		lineageTag: 4adf7679-35b2-49c2-bd3a-64e6720065fb
+		summarizeBy: none
+		sortByColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNo = MONTH(dim_date[Date])
+		formatString: 0
+		lineageTag: 960defe7-7883-48b5-9710-1db0d0f7a438
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: 0b6b91d6-2fb2-4003-b8a6-91feebae7921
+
+		level Date
+			lineageTag: b93479c8-6353-46af-95bf-a6cb0dc35cde
+			column: Date
+
+		level Year
+			lineageTag: 585f9173-d3c7-4351-b5f5-2849ecfb9ff1
+			column: Year
+
+		level Qtr
+			lineageTag: 78296119-b4f0-4edd-b9ba-53e6a77060e3
+			column: Qtr
+
+		level Month
+			lineageTag: 2bd338ca-4fc7-4718-aabd-b8220fe388e6
+			column: Month
 
 	partition dim_date = calculated
 		mode: import
@@ -43,5 +65,5 @@ table dim_date
 				CALENDARAUTO() 
 				```
 
-	annotation PBI_Id = 62b97168dc8e4e2eb866d901aaa044c1
+	annotation PBI_Id = a087dae6fb8e4fb8baaf41511e1b55e6
 
