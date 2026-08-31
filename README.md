@@ -58,6 +58,8 @@ The final model follows a **galaxy (fact-constellation) schema**, chosen because
 | **Relationships** | One-to-many, dimension → fact, galaxy schema structure |
 | **DAX Measures** | Calculated metrics supporting quick, purpose-built report generation |
 | **RLS Roles** | Role-based access rules restricting visible data per user |
+| **Context Filtering** | Sale monitor data is filtered to year 2026 while sales by brand to year 2025 |
+
 
 ---
 
@@ -111,4 +113,4 @@ The final model follows a **galaxy (fact-constellation) schema**, chosen because
 
 ## 📬 Contact
 
-Feel free to reach out with questions or feedback on this project — happy to walk through the model design decisions in more detail.
+Feel free to reach out to bari.a.au@gmail 0404 992 117 for questions or feedback on this project — happy to walk through the model design decisions in more detail.
