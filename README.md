@@ -1,4 +1,4 @@
-# Enterprise CRM Data Modelling — Power BI Portfolio Project
+# Enterprise CRM Data Modelling — Power BI
 
 ## 📌 Overview
 
